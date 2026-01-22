@@ -1,0 +1,13 @@
+Name: Airewele Ehijie
+Matric Number: 23CG034028
+Machine Learning Algorithm Used: Random Forest Regressor (Best performing model selected from Linear Regression, Random Forest, and SVR)
+Model Persistence Method: Joblib
+Live URL: https://house-price-prediction-system-sgch.onrender.com
+GitHub Repository:
+
+---
+Project Notes:
+- 6 features used: OverallQual, GrLivArea, TotalBsmtSF, GarageCars, YearBuilt, Neighborhood
+- All three algorithms (Linear Regression, Random Forest, SVR) were implemented and compared
+- Best model selected based on R² score and RMSE metrics
+- Web application built with Flask and premium UI design

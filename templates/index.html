@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered house price prediction system using machine learning">
+    <title>House Price Predictor | ML-Powered Estimation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>House Price Predictor</h1>
+        <p class="subtitle">AI-Powered Real Estate Valuation System</p>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Input Form Card -->
+            <div class="card">
+                <h2 class="card-title">Property Details</h2>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="OverallQual">Overall Quality (1-10)</label>
+                        <input 
+                            type="number" 
+                            id="OverallQual" 
+                            name="OverallQual" 
+                            min="1" 
+                            max="10" 
+                            placeholder="e.g., 7"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="GrLivArea">Living Area (sq ft)</label>
+                        <input 
+                            type="number" 
+                            id="GrLivArea" 
+                            name="GrLivArea" 
+                            min="0" 
+                            placeholder="e.g., 1500"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="TotalBsmtSF">Basement Area (sq ft)</label>
+                        <input 
+                            type="number" 
+                            id="TotalBsmtSF" 
+                            name="TotalBsmtSF" 
+                            min="0" 
+                            placeholder="e.g., 800"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="GarageCars">Garage Capacity (cars)</label>
+                        <input 
+                            type="number" 
+                            id="GarageCars" 
+                            name="GarageCars" 
+                            min="0" 
+                            max="5" 
+                            placeholder="e.g., 2"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="YearBuilt">Year Built</label>
+                        <input 
+                            type="number" 
+                            id="YearBuilt" 
+                            name="YearBuilt" 
+                            min="1800" 
+                            max="2026" 
+                            placeholder="e.g., 2005"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Neighborhood">Neighborhood</label>
+                        <select id="Neighborhood" name="Neighborhood" required>
+                            <option value="">Select neighborhood...</option>
+                            <option value="Blmngtn">Bloomington Heights</option>
+                            <option value="Blueste">Bluestem</option>
+                            <option value="BrDale">Briardale</option>
+                            <option value="BrkSide">Brookside</option>
+                            <option value="ClearCr">Clear Creek</option>
+                            <option value="CollgCr">College Creek</option>
+                            <option value="Crawfor">Crawford</option>
+                            <option value="Edwards">Edwards</option>
+                            <option value="Gilbert">Gilbert</option>
+                            <option value="IDOTRR">Iowa DOT and Rail Road</option>
+                            <option value="MeadowV">Meadow Village</option>
+                            <option value="Mitchel">Mitchell</option>
+                            <option value="Names">Names</option>
+                            <option value="NoRidge">Northridge</option>
+                            <option value="NPkVill">Northpark Villa</option>
+                            <option value="NridgHt">Northridge Heights</option>
+                            <option value="NWAmes">Northwest Ames</option>
+                            <option value="OldTown">Old Town</option>
+                            <option value="SWISU">South & West of Iowa State University</option>
+                            <option value="Sawyer">Sawyer</option>
+                            <option value="SawyerW">Sawyer West</option>
+                            <option value="Somerst">Somerset</option>
+                            <option value="StoneBr">Stone Brook</option>
+                            <option value="Timber">Timberland</option>
+                            <option value="Veenker">Veenker</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-predict" id="predictBtn">
+                        <span id="btnText">Predict Price</span>
+                        <span id="btnLoader" class="loading" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div id="errorMessage" style="display: none;"></div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card results-card">
+                <div id="resultPlaceholder" class="result-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <p>Enter property details to get a price prediction</p>
+                </div>
+
+                <div id="resultContent" class="result-content" style="display: none;">
+                    <div class="result-label">Estimated Price</div>
+                    <div class="result-price" id="predictedPrice">$0</div>
+                    
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <div class="detail-value" id="qualityValue">-</div>
+                            <div class="detail-label">Quality</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="areaValue">-</div>
+                            <div class="detail-label">Living Area</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-value" id="yearValue">-</div>
+                            <div class="detail-label">Year Built</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const predictBtn = document.getElementById('predictBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultPlaceholder = document.getElementById('resultPlaceholder');
+        const resultContent = document.getElementById('resultContent');
+        const predictedPrice = document.getElementById('predictedPrice');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable button and show loading
+            predictBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline-block';
+            errorMessage.style.display = 'none';
+
+            // Collect form data
+            const formData = {
+                OverallQual: document.getElementById('OverallQual').value,
+                GrLivArea: document.getElementById('GrLivArea').value,
+                TotalBsmtSF: document.getElementById('TotalBsmtSF').value,
+                GarageCars: document.getElementById('GarageCars').value,
+                YearBuilt: document.getElementById('YearBuilt').value,
+                Neighborhood: document.getElementById('Neighborhood').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Show result
+                    resultPlaceholder.style.display = 'none';
+                    resultContent.style.display = 'block';
+                    predictedPrice.textContent = data.formatted_price;
+                    
+                    // Update details
+                    document.getElementById('qualityValue').textContent = formData.OverallQual + '/10';
+                    document.getElementById('areaValue').textContent = Number(formData.GrLivArea).toLocaleString() + ' sq ft';
+                    document.getElementById('yearValue').textContent = formData.YearBuilt;
+                } else {
+                    // Show error
+                    errorMessage.textContent = data.error || 'Prediction failed';
+                    errorMessage.className = 'error-message';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'Network error. Please try again.';
+                errorMessage.className = 'error-message';
+                errorMessage.style.display = 'block';
+            } finally {
+                // Re-enable button
+                predictBtn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
